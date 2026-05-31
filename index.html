@@ -1,4 +1,4 @@
-    <!DOCTYPE html><!-- build:pwa-web-v16 -->
+    <!DOCTYPE html><!-- build:pwa-web-v17 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -157,6 +157,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-
   -webkit-user-select:none;user-select:none}
 .ri:last-child{border-bottom:none}
 .ri:active,.ri:hover{background:linear-gradient(180deg,#fff9c4,#fff59d)}
+.ri.in-order{background:linear-gradient(180deg,#f0faf4,#e8f5ec)}
+.ri.in-order:active,.ri.in-order:hover{background:linear-gradient(180deg,#d6f0e0,#c8ebd8)}
+.ri-ordered{display:inline-flex;align-items:center;gap:4px;background:#1b5e20;color:#fff;
+  border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;margin-left:2px}
 .ri-main{flex:1;min-width:0}
 .ri-name{font-size:17px;font-weight:700;color:var(--t1);
   white-space:normal;overflow:hidden;display:-webkit-box;
@@ -503,7 +507,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-
       <img class="logo-mark" src="./icons/app-icon.svg" alt="Kottakkal AVS logo">
       <div class="logo-copy">
         <div class="logo-txt">Kottakkal <em>AVS</em></div>
-        <div class="logo-sub">Medicine Order <span style="background:rgba(255,255,255,.18);border-radius:4px;padding:1px 5px;font-size:10px;letter-spacing:.5px">v16</span></div>
+        <div class="logo-sub">Medicine Order <span style="background:rgba(255,255,255,.18);border-radius:4px;padding:1px 5px;font-size:10px;letter-spacing:.5px">v17</span></div>
       </div>
     </div>
     <div class="hdr-right">
@@ -559,11 +563,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-
         <div class="qa-row">
           <span class="qty-lbl" id="qtyLbl">Qty:</span>
           <div class="qty-ctrl">
-            <button class="qbtn" onclick="chgQty(-1)">−</button>
-            <input type="number" id="qnum" class="qnum" value="1" min="1" max="999">
             <button class="qbtn" onclick="chgQty(1)">+</button>
+            <input type="number" id="qnum" class="qnum" value="1" min="1" max="999">
+            <button class="qbtn" onclick="chgQty(-1)">−</button>
           </div>
-          <button class="add-btn" onclick="addToOrder()">＋ Add to Order</button>
+          <button class="add-btn" id="addBtn" onclick="addToOrder()">＋ Add to Order</button>
         </div>
       </div>
     </div>
@@ -1110,9 +1114,17 @@ function showRes(results, raw){
     var hasV=vc.length>1;
     var ml = mlName(m.name);
     var shortName = shortResultName(m);
-    h+='<div class="ri" data-i="'+i+'" onclick="pickMed('+i+')">'
+    // Check if already in order (search all variant codes too)
+    var inOrder=null;
+    for(var oi=0;oi<order.length;oi++){
+      if(order[oi].code===m.code||(vc.length&&vc.indexOf(order[oi].code)>=0)){inOrder=order[oi];break;}
+    }
+    var u=inOrder?(inOrder.isBox?(inOrder.qty>1?'boxes':'box'):(inOrder.qty>1?'units':'unit')):'';
+    h+='<div class="ri'+(inOrder?' in-order':'')+'" data-i="'+i+'" onclick="pickMed('+i+')">'
       +'<div class="ri-main">'
-      +'<div class="ri-name">'+hl(esc(shortName),raw)+'</div>'
+      +'<div class="ri-name">'+hl(esc(shortName),raw)
+        +(inOrder?'<span class="ri-ordered">✓ '+inOrder.qty+' '+u+'</span>':'')
+      +'</div>'
       +(shortName!==m.name?'<div class="ri-full">'+esc(m.name)+'</div>':'')
       +(ml?'<div class="ri-ml">'+esc(ml)+'</div>':'')
       +'<div class="ri-sub"><span class="ri-code">'+esc(m.code)+'</span>'
@@ -1143,7 +1155,13 @@ function pickMed(i){
   setSelMed(m);
 }
 function setSelMed(m){
-  selMed=m; byId('qnum').value=1;
+  selMed=m;
+  // Pre-fill qty if already in order
+  var inOrder=null;
+  for(var oi=0;oi<order.length;oi++){ if(order[oi].code===m.code){inOrder=order[oi];break;} }
+  byId('qnum').value = inOrder ? inOrder.qty : 1;
+  var ab=byId('addBtn');
+  if(ab) ab.innerHTML = inOrder ? '✏️ Update Order' : '＋ Add to Order';
   // Size tabs
   var ss=byId('sizeSec');
   if(selVars.length>1){
@@ -1198,8 +1216,8 @@ function addToOrder(){
   var ex=null;
   for(var i=0;i<order.length;i++){ if(order[i].code===selMed.code){ex=order[i];break;} }
   if(ex){
-    ex.qty+=qty; ex.isNew=true;
-    toast('Updated '+selMed.name+' → '+ex.qty+(selMed.isBox?' box':' unit')+(ex.qty>1?'s':''),'info');
+    ex.qty=qty; ex.isNew=true;
+    toast('Updated: '+selMed.name+' → '+qty+(selMed.isBox?' box':' unit')+(qty>1?'s':''),'ok');
   } else {
     order.unshift(Object.assign({},selMed,{qty:qty,isNew:true,ts:Date.now()}));
     toast('Added: '+selMed.name,'ok');
@@ -1262,10 +1280,10 @@ function renderList(){
       +'</div>'
       +'<div class="oi-ctrl">'
         +'<div class="iqc">'
-          +'<button class="iqbtn" onclick="updQty('+gi+',-1)">−</button>'
+          +'<button class="iqbtn" onclick="updQty('+gi+',1)">+</button>'
           +'<input class="iqn" type="number" value="'+item.qty+'" min="1" '
             +'onchange="setQty('+gi+',this.value)" oninput="setQty('+gi+',this.value)">'
-          +'<button class="iqbtn" onclick="updQty('+gi+',1)">+</button>'
+          +'<button class="iqbtn" onclick="updQty('+gi+',-1)">−</button>'
         +'</div>'
         +'<span class="iqlbl">'+u+'</span>'
         +'<button class="oi-del" onclick="delItem('+gi+')">🗑</button>'
