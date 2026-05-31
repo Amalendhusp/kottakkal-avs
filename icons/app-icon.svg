@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1a4731"/>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#256347"/>
+      <stop offset="100%" stop-color="#133f2d"/>
+    </linearGradient>
+  </defs>
+  <!-- Mortar and pestle + leaf symbol -->
+  <!-- Bowl -->
+  <ellipse cx="256" cy="310" rx="100" ry="32" fill="none" stroke="#8dd4af" stroke-width="14" stroke-linecap="round"/>
+  <path d="M156 310 Q156 390 256 390 Q356 390 356 310" fill="none" stroke="#8dd4af" stroke-width="14" stroke-linecap="round"/>
+  <!-- Pestle -->
+  <line x1="256" y1="220" x2="316" y2="290" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+  <ellipse cx="256" cy="215" rx="22" ry="12" fill="#fff" transform="rotate(-38 256 215)"/>
+  <!-- Leaf accent -->
+  <path d="M190 240 Q210 190 256 185 Q240 220 215 245 Z" fill="#8dd4af" opacity="0.85"/>
+  <!-- AVS text -->
+  <text x="256" y="440" font-family="Georgia,serif" font-size="52" font-weight="700" fill="#8dd4af" text-anchor="middle" letter-spacing="6">AVS</text>
+</svg>
