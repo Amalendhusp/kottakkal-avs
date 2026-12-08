@@ -1,5 +1,5 @@
 // Cache version — bump this number every time index.html is updated
-const CACHE_NAME = "kottakkal-avs-web-v18";
+const CACHE_NAME = "kottakkal-avs-web-v19";
 const ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
